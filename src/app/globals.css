@@ -1,26 +1,141 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --morph-bg: #0a0a1a;
+  --morph-surface: rgba(255, 255, 255, 0.06);
+  --morph-border: rgba(255, 255, 255, 0.1);
+  --morph-glow: rgba(99, 102, 241, 0.4);
+  --morph-accent: #818cf8;
+  --morph-accent-bright: #a5b4fc;
+  --morph-text: #e2e8f0;
+  --morph-text-muted: #94a3b8;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--morph-bg);
+  color: var(--morph-text);
+  user-select: none;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.15);
+  border-radius: 3px;
+}
+
+/* ── Glassmorphism Utilities ── */
+.glass {
+  background: rgba(15, 15, 35, 0.65);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid var(--morph-border);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* ── Glow effects ── */
+.glow-ring {
+  box-shadow:
+    0 0 0 1px rgba(99, 102, 241, 0.3),
+    0 0 20px rgba(99, 102, 241, 0.15),
+    0 0 60px rgba(99, 102, 241, 0.05);
+}
+
+.glow-text {
+  text-shadow: 0 0 20px rgba(165, 180, 252, 0.5);
+}
+
+/* ── Wallpaper Animation ── */
+@keyframes aurora {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.wallpaper {
+  background: linear-gradient(
+    135deg,
+    #0a0a1a 0%,
+    #1a1a3e 20%,
+    #0d1b2a 40%,
+    #1b2838 60%,
+    #0f172a 80%,
+    #0a0a1a 100%
+  );
+  background-size: 400% 400%;
+  animation: aurora 30s ease infinite;
+}
+
+/* ── Sparkle on command bar ── */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.shimmer-border {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(129, 140, 248, 0.6) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+/* ── Typing cursor ── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+.cursor-blink::after {
+  content: '|';
+  animation: blink 1s step-end infinite;
+  color: var(--morph-accent);
+  margin-left: 1px;
+}
+
+/* ── Window drag handle ── */
+.window-handle {
+  cursor: grab;
+}
+.window-handle:active {
+  cursor: grabbing;
+}
+
+/* ── Generated app container reset ── */
+.generated-app-container {
+  all: initial;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #e2e8f0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.generated-app-container * {
+  box-sizing: border-box;
 }
