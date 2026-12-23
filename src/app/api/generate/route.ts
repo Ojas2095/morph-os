@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
+import { GoogleGenerativeAI, SchemaType, type Part } from "@google/generative-ai";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 // The "GOD MODE" System Prompt for MorphOS
 const SYSTEM_PROMPT = `You are MorphOS Spark — an expert UI developer and system architect embedded inside a generative operating system.
@@ -31,15 +31,19 @@ export async function POST(req: NextRequest) {
   try {
     const { prompt, imageBase64, apiKey: clientApiKey } = await req.json();
 
+    if (typeof prompt !== "string" || !prompt.trim()) {
+      return NextResponse.json({ error: "Describe the app you want first." }, { status: 400 });
+    }
+
     const apiKey = clientApiKey || process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return NextResponse.json({ error: "GEMINI_API_KEY not found. Please provide one in Settings." }, { status: 400 });
+      return NextResponse.json({ error: "No Gemini API key found. Add one in System Settings." }, { status: 400 });
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({ 
-        model: "gemini-2.0-flash-exp",
+        model: MODEL,
         generationConfig: {
             responseMimeType: "application/json",
             responseSchema: {
@@ -62,7 +66,7 @@ export async function POST(req: NextRequest) {
         }
     });
 
-    const parts: any[] = [{ text: SYSTEM_PROMPT }, { text: `User Prompt: ${prompt}` }];
+    const parts: Part[] = [{ text: SYSTEM_PROMPT }, { text: `User Prompt: ${prompt}` }];
 
     if (imageBase64) {
       // Handle multimodal Vision input
