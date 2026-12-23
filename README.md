@@ -1,6 +1,6 @@
 # MorphOS 🌌
 
-![MorphOS Banner](https://img.shields.io/badge/MLH%20AI%20Hackfest-WINNER-4f46e5?style=for-the-badge) ![Next.js](https://img.shields.io/badge/Next.js-16+-black?style=for-the-badge&logo=next.js) ![Three.js](https://img.shields.io/badge/Three.js-WebGL-white?style=for-the-badge&logo=three.js) ![Framer Motion](https://img.shields.io/badge/Framer_Motion-Physics-blue?style=for-the-badge&logo=framer)
+![Built at MLH AI Hackfest](https://img.shields.io/badge/Built%20at-MLH%20AI%20Hackfest-4f46e5?style=for-the-badge) ![Next.js](https://img.shields.io/badge/Next.js-16+-black?style=for-the-badge&logo=next.js) ![Three.js](https://img.shields.io/badge/Three.js-WebGL-white?style=for-the-badge&logo=three.js) ![Framer Motion](https://img.shields.io/badge/Framer_Motion-Physics-blue?style=for-the-badge&logo=framer)
 
 > **MorphOS isn't an app—it's an ecosystem dynamically rendered by Artificial Intelligence.**
 
