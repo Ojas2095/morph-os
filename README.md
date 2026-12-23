@@ -12,10 +12,10 @@ MorphOS is a fully immersive, browser-based Generative Operating System. Built e
 
 MorphOS breaks the fourth wall of traditional Hackathon projects by implementing pure multimodality and operating systems architecture into the browser:
 
-- 👁️ **Morph Vision (Multimodal Drag-and-Drop):** Drag a screenshot or UI sketch from your real computer directly onto the MorphOS desktop. The OS intercepts the file, passes the visual data to Gemini 2.0 Flash Vision, and instantly compiles an interactive window replicating the design.
+- 👁️ **Morph Vision (Multimodal Drag-and-Drop):** Drag a screenshot or UI sketch from your real computer directly onto the MorphOS desktop. The OS intercepts the file, passes the visual data to Gemini Vision, and instantly compiles an interactive window replicating the design.
 - 🧠 **Sentient WebGL Core (Adaptive Ecology):** MorphOS doesn't use static wallpapers. The background is a custom mathematical GLSL shader (Liquid Plasma) that dynamically changes its geometric topography and neon bloom colors *to match the specific app Gemini creates for you*.
 - 🔊 **Native Haptic Audio UI:** We bypassed external audio files and built a custom `AudioContext` synthesizer that generates deep baseline boots, glassy dock clicks, and high-tech compiling hums mathematically in the browser.
-- 💻 **The Neural IDE Subsystem:** MorphOS comes with "Native OS Apps" (Explorer, Settings). But the crown jewel is the **Code Editor**. Clicking "View Source" on any generated widget opens a native IDE window showing the raw HTML/JS that Gemini is actively streaming into the system.
+- 💻 **The Neural IDE Subsystem:** MorphOS comes with "Native OS Apps" (Explorer, Settings). But the crown jewel is the **Code Editor**. Clicking "View Source" on any generated widget opens a native IDE window showing the HTML and JS that Gemini wrote. Edit it, press **Run Changes**, and the app updates.
 
 ## ⚙️ Core Architecture
 
@@ -27,37 +27,42 @@ MorphOS breaks the fourth wall of traditional Hackathon projects by implementing
 ---
 
 ## 🛠️ Tech Stack
-- **Framework:** Next.js 16 (App Router) + React 18
+- **Framework:** Next.js 16 (App Router) + React 19
 - **UI & Animations:** Tailwind CSS, Framer Motion, Lucide React
 - **3D Engine:** Three.js, React Three Fiber, React Three Drei, GLSL Shaders, PostProcessing Bloom
-- **AI Brain:** Google Gemini 2.0 Flash (Multimodal)
+- **AI Brain:** Google Gemini (2.5 Flash by default, set `GEMINI_MODEL` to change it)
 
 ---
 
 ## 🚀 Running Locally
 
 1. **Clone the repository:**
-   \`\`\`bash
-   git clone https://github.com/your-username/morphos.git
-   cd morphos
-   \`\`\`
+   ```bash
+   git clone https://github.com/Ojas2095/morph-os.git
+   cd morph-os
+   ```
 
 2. **Install dependencies:**
-   \`\`\`bash
+   ```bash
    npm install
-   \`\`\`
+   ```
 
 3. **Configure the Neural Kernel:**
-   Create a \`.env.local\` file in the root directory and add your Google Gemini API key:
-   \`\`\`env
+   Create a `.env.local` file in the root directory and add your Google Gemini API key:
+   ```env
    GEMINI_API_KEY=your_genai_api_key_here
-   \`\`\`
+   ```
+   You can also skip this and paste a key into **System Settings** inside MorphOS. It is kept in your browser and sent only to this app's own `/api/generate` route.
 
 4. **Boot the OS:**
-   \`\`\`bash
+   ```bash
    npm run dev
-   \`\`\`
-   Navigate to \`http://localhost:3000\` and watch the cinematic bootloader initialize.
+   ```
+   Navigate to `http://localhost:3000` and watch the cinematic bootloader initialize.
+
+## 🔒 Generated code is sandboxed
+
+Apps run in an iframe with `sandbox="allow-scripts"` and no access to the page around them, so generated code can't read your saved API key. The trade-off is that generated apps can't use `localStorage`.
 
 ---
 
