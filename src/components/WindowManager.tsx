@@ -16,7 +16,7 @@ interface WindowManagerProps {
   savedApps?: SavedApp[];
   onLaunchSavedApp?: (app: SavedApp) => void;
   onOpenSourceCode?: (window: MorphWindow) => void;
-  onUpdateCode?: (id: string, newCode: string) => void;
+  onRunCode?: (editorId: string, newCode: string) => void;
 }
 
 export default function WindowManager({
@@ -30,7 +30,7 @@ export default function WindowManager({
   savedApps = [],
   onLaunchSavedApp,
   onOpenSourceCode,
-  onUpdateCode,
+  onRunCode,
 }: WindowManagerProps) {
   return (
     <AnimatePresence>
@@ -50,7 +50,7 @@ export default function WindowManager({
             onLaunchSavedApp={onLaunchSavedApp}
             onDeleteApp={onDeleteApp}
             onOpenSourceCode={onOpenSourceCode ? () => onOpenSourceCode(w) : undefined}
-            onUpdateCode={onUpdateCode ? (code) => onUpdateCode(w.id, code) : undefined}
+            onRunCode={onRunCode ? (code) => onRunCode(w.id, code) : undefined}
           />
         ))}
     </AnimatePresence>

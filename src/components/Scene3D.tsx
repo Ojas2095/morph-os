@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, extend, useFrame, type ThreeElement } from "@react-three/fiber";
 import { Float, Stars, shaderMaterial } from "@react-three/drei";
 import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
@@ -116,13 +116,16 @@ const LiquidBlobMaterial = shaderMaterial(
   `
 );
 
-import { extend } from "@react-three/fiber";
 extend({ LiquidBlobMaterial });
 
-type CustomMaterialType = any;
+declare module "@react-three/fiber" {
+  interface ThreeElements {
+    liquidBlobMaterial: ThreeElement<typeof LiquidBlobMaterial>;
+  }
+}
 
 const SentientBlob = ({ theme }: { theme?: OSTheme }) => {
-  const materialRef = useRef<any>(null);
+  const materialRef = useRef<InstanceType<typeof LiquidBlobMaterial>>(null);
 
   // Smooth color interpolation via useFrame
   useFrame(({ clock }) => {
@@ -158,18 +161,10 @@ export default function Scene3D({ theme }: { theme?: OSTheme }) {
         <directionalLight position={[10, 10, 5]} intensity={1} color="#ffffff" />
         <SentientBlob theme={theme} />
         <Stars radius={100} depth={50} count={3000} factor={4} saturation={1} fade speed={1} />
-        <EffectComposer disableNormalPass>
+        <EffectComposer>
           <Bloom luminanceThreshold={0.2} mipmapBlur intensity={2.5} luminanceSmoothing={0.9} />
         </EffectComposer>
       </Canvas>
     </div>
   );
-}
-
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      liquidBlobMaterial: CustomMaterialType;
-    }
-  }
 }

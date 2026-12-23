@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Maximize2, Minimize2, BookmarkPlus, Code } from "lucide-react";
+import { BookmarkPlus, Code } from "lucide-react";
 import type { MorphWindow } from "@/lib/types";
 import LiveRenderer from "./LiveRenderer";
 import SettingsApp from "./native/SettingsApp";
@@ -20,10 +20,9 @@ interface MorphWindowProps {
   isSaved?: boolean;
   savedApps?: SavedApp[];
   onLaunchSavedApp?: (app: SavedApp) => void;
-  onLaunchSavedApp?: (app: SavedApp) => void;
   onDeleteApp?: (title: string) => void;
   onOpenSourceCode?: () => void;
-  onUpdateCode?: (code: string) => void;
+  onRunCode?: (code: string) => void;
 }
 
 export default function MorphWindowComponent({
@@ -38,7 +37,7 @@ export default function MorphWindowComponent({
   onLaunchSavedApp = () => {},
   onDeleteApp,
   onOpenSourceCode,
-  onUpdateCode,
+  onRunCode,
 }: MorphWindowProps) {
   const [pos, setPos] = useState({ x: win.x, y: win.y });
   const [size, setSize] = useState({ w: win.width, h: win.height });
@@ -59,6 +58,7 @@ export default function MorphWindowComponent({
     (e: React.MouseEvent) => {
       if ((e.target as HTMLElement).closest("[data-no-drag]")) return;
       dragging.current = true;
+      document.body.classList.add("window-moving");
       if (win.isSnapped) onSnap(win.id, null);
 
       offset.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
@@ -74,6 +74,7 @@ export default function MorphWindowComponent({
 
       const handleUp = (ev: MouseEvent) => {
         dragging.current = false;
+        document.body.classList.remove("window-moving");
         if (ev.clientY <= 30) onSnap(win.id, "fullscreen");
         else if (ev.clientX <= 10) onSnap(win.id, "left");
         else if (ev.clientX >= window.innerWidth - 10) onSnap(win.id, "right");
@@ -92,6 +93,7 @@ export default function MorphWindowComponent({
     (e: React.MouseEvent) => {
       e.stopPropagation();
       resizing.current = true;
+      document.body.classList.add("window-moving");
       if (win.isSnapped) onSnap(win.id, null);
 
       const startX = e.clientX;
@@ -109,6 +111,7 @@ export default function MorphWindowComponent({
       
       const handleUp = () => {
         resizing.current = false;
+        document.body.classList.remove("window-moving");
         document.removeEventListener("mousemove", handleMove);
         document.removeEventListener("mouseup", handleUp);
       };
@@ -125,7 +128,7 @@ export default function MorphWindowComponent({
         opacity: 1, 
         scale: 1, 
         y: 0,
-        x: currentStyles.x,
+        left: currentStyles.x,
         top: currentStyles.y,
         width: currentStyles.w,
         height: currentStyles.h
@@ -134,7 +137,6 @@ export default function MorphWindowComponent({
       transition={{ type: "spring", damping: win.isSnapped ? 25 : 22, stiffness: 280 }}
       className={`glass absolute overflow-hidden ${win.isSnapped ? 'rounded-none border-0' : 'rounded-xl shadow-2xl'}`}
       style={{
-        left: win.isSnapped ? 0 : currentStyles.x, 
         zIndex: win.zIndex,
       }}
       onMouseDown={onFocus}
@@ -210,7 +212,7 @@ export default function MorphWindowComponent({
               {win.type === "generative" && <LiveRenderer code={win.code} />}
               {win.type === "native-settings" && <SettingsApp />}
               {win.type === "native-explorer" && <ExplorerApp savedApps={savedApps} onLaunch={onLaunchSavedApp} onDelete={onDeleteApp} />}
-              {win.type === "native-editor" && <CodeEditorApp initialCode={win.code} onSync={onUpdateCode} />}
+              {win.type === "native-editor" && <CodeEditorApp initialCode={win.code} onRun={onRunCode} />}
            </>
         )}
       </div>
