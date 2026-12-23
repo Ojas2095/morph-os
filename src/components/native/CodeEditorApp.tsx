@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Play } from "lucide-react";
 
-export default function CodeEditorApp({ initialCode = "", onSync }: { initialCode?: string, onSync?: (code: string) => void }) {
+export default function CodeEditorApp({ initialCode = "", onRun }: { initialCode?: string, onRun?: (code: string) => void }) {
   const [code, setCode] = useState(initialCode);
 
   const lineCount = code.split("\n").length;
@@ -14,24 +14,9 @@ export default function CodeEditorApp({ initialCode = "", onSync }: { initialCod
             <span className="text-gray-500 mx-2">/</span>
             <span className="text-blue-300">generated_app.html</span>
         </div>
-        {onSync && (
+        {onRun && (
             <button 
-                onClick={async () => {
-                    try {
-                        const storedKey = localStorage.getItem("morphos:api_key");
-                        const bodyPayload = { 
-                            code, 
-                            apiKey: storedKey 
-                        };
-
-                        const res = await fetch("/api/generate", {
-                          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bodyPayload),
-                        });
-                        onSync(code);
-                    } catch (e) {
-                        console.error("Sync failed", e);
-                    }
-                }}
+                onClick={() => onRun(code)}
                 className="flex items-center gap-1 bg-green-600/20 text-green-400 px-2 py-0.5 rounded hover:bg-green-600/30 transition-colors"
             >
                 <Play size={12} /> Run Changes

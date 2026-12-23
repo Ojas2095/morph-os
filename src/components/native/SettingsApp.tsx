@@ -1,18 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Save, ShieldCheck, Trash2, AlertTriangle } from "lucide-react";
 
 export default function SettingsApp() {
-  const [apiKey, setApiKey] = useState("");
+  const [apiKey, setApiKey] = useState(() => localStorage.getItem("morphos:api_key") ?? "");
   const [saved, setSaved] = useState(false);
   const [showWipeConfirm, setShowWipeConfirm] = useState(false);
 
-  useEffect(() => {
-    const stored = localStorage.getItem("morphos:api_key");
-    if (stored) setApiKey(stored);
-  }, []);
-
   const handleSave = () => {
-    localStorage.setItem("morphos:api_key", apiKey);
+    localStorage.setItem("morphos:api_key", apiKey.trim());
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
     window.dispatchEvent(new CustomEvent("morphos:settings_updated"));
