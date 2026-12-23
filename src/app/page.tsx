@@ -11,9 +11,12 @@ import Launchpad from "@/components/Launchpad";
 import ContextMenu from "@/components/ContextMenu";
 import KernelLog from "@/components/KernelLog";
 import DropZoneOverlay from "@/components/DropZoneOverlay";
-import type { MorphWindow, SavedApp, AppType, OSTheme } from "@/lib/types";
+import type { MorphWindow, AppType, OSTheme } from "@/lib/types";
 import { useFileSystem } from "@/lib/useFileSystem";
 import { useAudioHaptics } from "@/lib/useAudioHaptics";
+
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export default function Home() {
   const [windows, setWindows] = useState<MorphWindow[]>([]);
@@ -28,7 +31,7 @@ export default function Home() {
     colorC: "#06b6d4",
   });
 
-  const { savedApps, saveApp } = useFileSystem();
+  const { savedApps, saveApp, removeApp } = useFileSystem();
   const { playSound } = useAudioHaptics();
 
   const focusedWin = windows.reduce((prev, current) => {
@@ -92,13 +95,13 @@ export default function Home() {
     saveApp({ id: win.id, title: win.title, code: win.code });
   }, [saveApp, playSound]);
 
-  const launchApp = useCallback((title: string, code: string, type: AppType, w: number, h: number) => {
+  const launchApp = useCallback((title: string, code: string, type: AppType, w: number, h: number, id?: string) => {
     playSound("click");
     const maxZ = windows.length > 0 ? Math.max(...windows.map((win) => win.zIndex)) : 0;
     const offset = (windows.length % 6) * 30;
     setWindows((prev) => [
       ...prev,
-      { id: `win-${Date.now()}`, title, code, type, loading: false, minimized: false, x: 100 + offset, y: 80 + offset, width: w, height: h, zIndex: maxZ + 1 }
+      { id: id ?? `win-${Date.now()}`, title, code, type, loading: false, minimized: false, x: 100 + offset, y: 80 + offset, width: w, height: h, zIndex: maxZ + 1 }
     ]);
   }, [windows, playSound]);
 
@@ -108,9 +111,16 @@ export default function Home() {
       if (type === "native-editor")   launchApp("Morph IDE", "", "native-editor", 800, 500);
   }, [launchApp]);
 
-  const handleUpdateCode = useCallback((id: string, newCode: string) => {
-      setWindows(prev => prev.map(w => w.id === id ? { ...w, code: newCode } : w));
-  }, []);
+  // "Run Changes" in the editor. An editor opened from an app is `editor-<app id>` and
+  // updates that app; the standalone IDE (or one whose app was closed) opens a new window.
+  const handleRunCode = useCallback((editorId: string, newCode: string) => {
+      const targetId = editorId.startsWith("editor-") ? editorId.slice("editor-".length) : null;
+      if (targetId && windows.some(w => w.id === targetId)) {
+          setWindows(prev => prev.map(w => w.id === targetId ? { ...w, code: newCode, minimized: false } : w));
+          return;
+      }
+      launchApp("Untitled App", newCode, "generative", 480, 380);
+  }, [windows, launchApp]);
 
   const handleOpenSourceCode = useCallback((win: MorphWindow) => {
       const editorId = `editor-${win.id}`;
@@ -120,8 +130,7 @@ export default function Home() {
           bringToFront(editorId);
           return;
       }
-      launchApp(`IDE: ${win.title}`, win.code, "native-editor", 800, 500);
-      // We'll need to pass handleUpdateCode to this specific window instance via WindowManager later
+      launchApp(`IDE: ${win.title}`, win.code, "native-editor", 800, 500, editorId);
   }, [windows, bringToFront, launchApp]);
 
   // Overloaded to accept optional imageBase64 for Morph Vision
@@ -142,13 +151,13 @@ export default function Home() {
       setWindows((prev) => [...prev, placeholderWindow]);
 
       try {
-        const bodyPayload = imageBase64 ? { prompt, imageBase64 } : { prompt };
+        const apiKey = localStorage.getItem("morphos:api_key") || undefined;
         const res = await fetch("/api/generate", {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bodyPayload),
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, imageBase64, apiKey }),
         });
 
-        if (!res.ok) throw new Error("Generation failed");
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `The server returned ${res.status}.`);
 
         if (data.theme) {
             setOsTheme({
@@ -172,11 +181,12 @@ export default function Home() {
           window.speechSynthesis.speak(utterance);
         }
 
-      } catch {
+      } catch (error) {
+        const reason = escapeHtml(error instanceof Error ? error.message : "Unknown error");
         setWindows((prev) =>
           prev.map((w) =>
             w.id === placeholderId
-              ? { ...w, title: "⚠ Kernel Error", code: `<div style="padding:24px;color:#f87171;font-family:monospace"><h3>Generation Failed</h3></div>`, loading: false } : w
+              ? { ...w, title: "⚠ Kernel Error", code: `<div style="padding:24px;color:#f87171;font-family:monospace"><h3>Generation Failed</h3><p style="margin-top:12px">${reason}</p></div>`, loading: false } : w
           )
         );
       } finally {
@@ -215,7 +225,7 @@ export default function Home() {
         savedApps={savedApps}
         onLaunchSavedApp={(app) => launchApp(app.title, app.code, "generative", 480, 380)}
         onOpenSourceCode={handleOpenSourceCode}
-        onUpdateCode={handleUpdateCode}
+        onRunCode={handleRunCode}
         onClose={closeWindow}
         onMinimize={toggleMinimize}
         onFocus={(id) => { playSound("click"); bringToFront(id); }}
